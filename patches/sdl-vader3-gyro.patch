@@ -1,0 +1,20 @@
+diff --git a/src/joystick/hidapi/SDL_hidapi_flydigi.c b/src/joystick/hidapi/SDL_hidapi_flydigi.c
+index 854565b57..cbe30ebe2 100644
+--- a/src/joystick/hidapi/SDL_hidapi_flydigi.c
++++ b/src/joystick/hidapi/SDL_hidapi_flydigi.c
+@@ -277,6 +277,15 @@ static void HIDAPI_DriverFlydigi_UpdateDeviceIdentity(SDL_HIDAPI_Device *device)
+     case SDL_FLYDIGI_VADER3:
+         HIDAPI_SetDeviceName(device, "Flydigi Vader 3");
+         ctx->has_cz = true;
++        // The Vader 3 streams the same V1 IMU fields as the Vader 3 Pro in DInput mode
++        // (pitch/yaw 12-bit at bytes 26/27 and 18/20, roll 16-bit at 29/30). Measured on a
++        // 04B4:2412 dongle: accelerometer rests at 4096 counts per g, gyro matches the Pro scale.
++        ctx->sensors_supported = true;
++        ctx->accelScale = SDL_STANDARD_GRAVITY / 4096.0f;
++        ctx->gyroScale[0] = -DEG2RAD(72000.0f);
++        ctx->gyroScale[1] = -DEG2RAD(72000.0f);
++        ctx->gyroScale[2] = -DEG2RAD(1200.0f);
++        ctx->sensor_timestamp_step_ns = ctx->wireless ? SENSOR_INTERVAL_VADER4_PRO_DONGLE_NS : SENSOR_INTERVAL_VADER4_PRO_WIRED_NS;
+         break;
+     case SDL_FLYDIGI_VADER3_PRO:
+         HIDAPI_SetDeviceName(device, "Flydigi Vader 3 Pro");
